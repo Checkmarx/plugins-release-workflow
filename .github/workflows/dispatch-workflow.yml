@@ -1,9 +1,9 @@
 name: Dispatch Plugin Version Update
 
-# Called by the manual "Update dependent plugins" workflow of ast-cli and the
-# three wrappers, after their release is published. Sends a repository_dispatch
-# event to every repo that consumes the released component, waits for the
-# update PRs and lists them in the job summary.
+# Called after a release is published: by the manual "Update dependent plugins"
+# workflow of ast-cli, and by the last job of the three wrappers' release
+# workflow. Sends a repository_dispatch event to every repo that consumes the
+# released component, waits for the update PRs and lists them in the job summary.
 on:
   workflow_call:
     inputs:
@@ -11,6 +11,17 @@ on:
         description: 'Published release tag of the calling repo (e.g. 2.3.71 or v0.0.167)'
         required: true
         type: string
+    # Environment secrets of the caller's `release` environment. A reusable
+    # workflow only gets them when the caller passes each one by name.
+    secrets:
+      PLUGINS_APP_ROLE_ARN:
+        required: true
+      PLUGINS_APP_AWS_REGION:
+        required: true
+      PLUGINS_APP_SECRET_NAME:
+        required: true
+      PLUGINS_APP_CLIENT_ID:
+        required: true
 
 permissions:
   contents: read
